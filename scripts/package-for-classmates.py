@@ -8,7 +8,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 DOWNLOADS = Path.home() / "Downloads"
 DIRECTORIES = ("app", "docs", "drizzle", "public", "scripts", "services", "src", "supabase", "tests", "vendor", "worker")
-ROOT_FILES = (".gitignore", ".npmrc", ".env.example", "cloudflare-env.d.ts", "components.json", "drizzle.config.ts", "eslint.config.mjs", "next-env.d.ts", "next.config.ts", "package-lock.json", "package.json", "postcss.config.mjs", "README.md", "LEEME-PARA-COMPARTIR.md", "tsconfig.json", "vite.config.ts")
+ROOT_FILES = (".gitignore", ".npmrc", ".env.example", "cloudflare-env.d.ts", "components.json", "drizzle.config.ts", "eslint.config.mjs", "next-env.d.ts", "next.config.ts", "package-lock.json", "package.json", "postcss.config.mjs", "INICIO-DEL-PROYECTO.md", "tsconfig.json", "vite.config.ts")
 EXCLUDED_DIRS = {"node_modules", ".git", ".next", ".vinext", ".wrangler", ".sites-runtime", "dist", "work", "outputs", "__pycache__"}
 PDF_NAME = "Guia-PMCC-Call-Ratio-Desde-Cero.pdf"
 DATE = datetime.now().strftime("%Y-%m-%d")
@@ -35,7 +35,7 @@ def main():
     for directory in DIRECTORIES:
         files.extend(p for p in (ROOT / directory).rglob("*") if p.is_file() and allowed(p))
     assert all(p.is_file() for p in files)
-    assert ROOT / "src" / "features" / "cycles" / "cycle-simulator.ts" in files
+    assert ROOT / "src" / "cores" / "07-gestion-de-portafolio" / "cycle-simulator.ts" in files
     assert ROOT / "src" / "cores" / "index.ts" in files
     assert ROOT / "src" / "api" / "connectors" / "client.ts" in files
     archive = unique(f"TEPIC-Proyecto-Para-Compartir-{DATE}.zip")
@@ -44,7 +44,7 @@ def main():
             out.write(file, "tepic-terminal/" + file.relative_to(ROOT).as_posix())
         # Keep the config import required by Vite without the original hosting identity.
         out.writestr("tepic-terminal/.openai/hosting.json", json.dumps({"d1": None, "r2": None, "project_id": "compartido-local"}, indent=2) + "\n")
-        out.writestr("tepic-terminal/ENTREGA-INFO.txt", "Proyecto educativo TEPIC. Empieza por LEEME-PARA-COMPARTIR.md.\nMapa de carpetas: docs/arquitectura/estructura-del-proyecto.md.\nSe omiten dependencias instaladas, cachés, credenciales y datos locales.\n")
+        out.writestr("tepic-terminal/ENTREGA-INFO.txt", "Proyecto educativo TEPIC. Empieza por INICIO-DEL-PROYECTO.md.\nIncluye instalacion, configuracion y videos de explicacion.\nSe omiten dependencias instaladas, caches, credenciales y datos locales.\n")
     with zipfile.ZipFile(archive) as check:
         assert check.testzip() is None, "Archive CRC failure."
         names = check.namelist()
@@ -52,7 +52,8 @@ def main():
         assert all(not any(part in EXCLUDED_DIRS for part in Path(n).parts) for n in names)
         assert check.read("tepic-terminal/docs/guias/" + PDF_NAME) == data
         assert json.loads(check.read("tepic-terminal/.openai/hosting.json"))["project_id"] == "compartido-local"
-        assert "tepic-terminal/LEEME-PARA-COMPARTIR.md" in names
+        assert "tepic-terminal/INICIO-DEL-PROYECTO.md" in names
+        assert [n for n in names if n.lower().endswith(".md")] == ["tepic-terminal/INICIO-DEL-PROYECTO.md"]
         assert "tepic-terminal/package-lock.json" in names
     standalone = unique(f"Guia-PMCC-Call-Ratio-Desde-Cero-{DATE}.pdf")
     with standalone.open("xb") as out:
